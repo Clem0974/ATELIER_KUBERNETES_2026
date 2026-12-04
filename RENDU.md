@@ -48,9 +48,9 @@
 
 9. Sur quels nœuds se trouvent vos 3 réplicas ? Collez la sortie de `kubectl get pods -l app=site -o wide`.
    ```
-site-7b45db6468-4kr52   1/1     Running   0          5m52s   10.42.0.9   k3d-lab-agent-1   <none>           <none>
-site-7b45db6468-zxrwn   1/1     Running             0          1s      10.42.2.8   k3d-lab-agent-0    <none>           <none>
-site-7b45db6468-hd7ph   1/1     Running             0          5s      10.42.1.5   k3d-lab-server-0   <none>           <none>
+   site-7b45db6468-4kr52  1/1    Running  0  5m52s  10.42.0.9  k3d-lab-agent-1   <none>  <none>
+   site-7b45db6468-zxrwn  1/1    Running  0  1s     10.42.2.8  k3d-lab-agent-0   <none>  <none>
+   site-7b45db6468-hd7ph  1/1    Running  0  5s     10.42.1.5  k3d-lab-server-0  <none>  <none>
    ```
 10. Avec l'image `nginx:9.99`, quel statut avait le pod ? Quelle commande vous a donné la cause ?
     >ImagePullBackOff, en boucle. C'est k describe pod -l app=site qui donne la cause, dans la section Events : l'image nginx:9.99 n'existe pas, donc Kubernetes ne peut pas la telecharger
