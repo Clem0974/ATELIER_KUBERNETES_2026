@@ -2,56 +2,69 @@
 
 > Complétez ce fichier au fil de l'atelier, puis faites un commit et un push (voir la section « Rendu » du README).
 
-**Nom / Prénom :**
-**Groupe :**
+**Nom / Prénom : Serveaux Clement**
+**Groupe : Ing2 App RS3**
 
 ---
 
 ## Exercice 1 — Cluster
 
 1. Combien de nœuds affiche `kubectl get nodes` ? Quel est le rôle de chacun ?
-   >
+   >3
+   - "k3d-lab-server-0" : rôle "control-plane" c'est le noeud maitre, il décide du placement des pods et de l'etat du cluster
+   - "k3d-lab-agent-0" et "k3d-lab-agent-1" : rôle "none" ce sont les noeuds workers, ceux qui font tourner les pods
+
 2. Que montre `docker ps` ? Qu'est-ce qu'un « nœud » dans k3d, concrètement ?
-   >
+   >4 conteneurs, les 3 noeuds + k3d-lab-serverlb
+   Dans k3d, un noeud est un conteneur docker executant k3s
 
 ## Exercice 2 — Premier déploiement
 
 3. Quels objets Kubernetes ont été créés par `kubectl create deployment` ? (indice : `kubectl get all`)
-   >
+   >- Un deployment 
+    - Un replicaSet
+    - Un pod
+
 4. Vous avez supprimé le pod `web-...` : que s'est-il passé, et pourquoi ?
-   >
+   >le pod s'est mis en "Terminated" puis un nouveau pod avec un autre nom a ete cree.
+   Cela est du au Deployment, son ReplicaSet est sur 1 ainsi quand le nb de pod tombe a 0, un nouveau est cree
 
 ## Exercice 3 — Modifier un conteneur en direct
 
 5. Après suppression du pod, votre message « Bienvenue... » a-t-il survécu ? Pourquoi ?
-   >
+   >Non on avait fait les modifs dans le fichier de conteneur qui liee au pod et donc disparait avec lui
 6. Pourquoi le `port-forward` a-t-il cessé de fonctionner après la suppression du pod ?
-   >
+   >Le port-forward ouvre un tunnel vers un pod precis et ne suit pas le nouveau pod quand l'ancien est supprime.
 
 ## Exercice 4 — Déclaratif
 
 7. Quelle différence entre `kubectl create` et `kubectl apply` ?
-   >
+   >Create echoue si l'objet existe. Apply part d'un YAML et met a jour pour qu'il corresponde au fichier>
+
 8. À quoi sert le `selector` d'un Service ? Que se passe-t-il s'il ne correspond à aucun pod ?
-   >
+   >Le selector désigne les pods qui reçoivent le trafic du service. S'il ne correspond à aucun pod, les requêtes échouent.
 
 ## Exercice 5 — Scaling & mises à jour
 
 9. Sur quels nœuds se trouvent vos 3 réplicas ? Collez la sortie de `kubectl get pods -l app=site -o wide`.
    ```
-
+site-7b45db6468-4kr52   1/1     Running   0          5m52s   10.42.0.9   k3d-lab-agent-1   <none>           <none>
+site-7b45db6468-zxrwn   1/1     Running             0          1s      10.42.2.8   k3d-lab-agent-0    <none>           <none>
+site-7b45db6468-hd7ph   1/1     Running             0          5s      10.42.1.5   k3d-lab-server-0   <none>           <none>
    ```
 10. Avec l'image `nginx:9.99`, quel statut avait le pod ? Quelle commande vous a donné la cause ?
-    >
+    >ImagePullBackOff, en boucle. C'est k describe pod -l app=site qui donne la cause, dans la section Events : l'image nginx:9.99 n'existe pas, donc Kubernetes ne peut pas la telecharger
+
 11. Pendant la panne, le site restait-il accessible ? Pourquoi ?
-    >
+    >Oui, le site est resté accessible. Le rolling update ne supprime les anciens pods qu'une fois les nouveaux prets. Le nouveau pod n'est jamais devenu pret
 
 ## Exercice 6 — Portainer & Mario
 
 12. URL publique de votre Mario :
-    >
+    >https://jubilant-palm-tree-g954qpq9r6rhwjpq-8585.app.github.dev/
+
 13. Retrouvez le Deployment `mario` en ligne de commande. Portainer et `kubectl` parlent-ils au même composant ? Lequel ?
-    >
+    >Oui, portainer et kubectl parlent au même composant. Le deployment mario cree par portainer est un deployment ordinaire, de la meme forme que ceux créés en ligne de commande. On peut donc le gérer aussi bien avec kubectl qu'avec portainer.
 
 ## Bonus (facultatif)
 
@@ -60,4 +73,4 @@
 
 ---
 
-**Score obtenu avec `./scripts/check.sh` :** ... / ...
+**Score obtenu avec `./scripts/check.sh` :** 15 / 18
